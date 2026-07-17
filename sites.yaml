@@ -1,0 +1,25 @@
+on:
+  push:
+    - workflows: [build-and-deploy]
+      filter:
+        branches: ["main"]
+
+workflows:
+  build-and-deploy:
+    tasks:
+      - name: build-site
+        cubes:
+          - name: install-and-build
+            image: node:18
+            script:
+              - npm install
+              - npm run build
+              - git config user.email "sourcecraft@sourcecraft.dev"
+              - git config user.name "SourceCraft Bot"
+              - git checkout -b release
+              - rm -rf src public package.json package-lock.json .sourcecraft README.md
+              - mv build/* .
+              - rm -rf build
+              - git add .
+              - git commit -m "Deploy build [skip ci]" --allow-empty
+              - git push origin release --force
